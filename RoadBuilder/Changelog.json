@@ -1,6 +1,21 @@
 [
   {
     "Beta": true,
+    "Version": "0.8.1",
+    "Date": "2026-12-02",
+    "ChangeGroups": [
+      {
+        "Name": "Changes",
+        "Changes": [
+          "Added lane restrictions on Bus lanes from Road Builder. Disallowing cars and trucks from Bus-only lanes.",
+          "Added an option to disable lane restrictions in the settings.",
+          "Fixed roads lost when a save has roads the player doesn't have. Fixed by Morgan · Toverux"
+        ]
+      }
+    ]
+  },
+  {
+    "Beta": true,
     "Version": "0.8.0",
     "Date": "2026-10-18",
     "ChangeGroups": [
@@ -10,7 +25,7 @@
           "Added a Road Builder Setup panel to the asset editor.",
           "Set up any net section as a lane, edge lane or group variant without adding components by hand.",
           "Added a getting started guide explaining how lanes, edge lanes and lane groups fit together.",
-          "Create new lanes, edge lanes, lane groups and group variants in one click.",
+          "Create new lanes, edge lanes, lane groups and group variants in one click."
         ]
       },
       {

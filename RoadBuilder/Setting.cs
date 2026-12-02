@@ -51,6 +51,9 @@ namespace RoadBuilder
 		[SettingsUISection(MAIN_SECTION, MAIN_GROUP)]
 		public bool NoImitateLaneOptionsOnPlace { get; set; }
 
+		[SettingsUISection(MAIN_SECTION, MAIN_GROUP)]
+		public bool RestrictBusLanes { get; set; } = true;
+
 		[SettingsUIHidden]
 		public bool AdvancedUserMode { set => UnrestrictedLanes = value; }
 
@@ -71,6 +74,7 @@ namespace RoadBuilder
 
 		public override void SetDefaults()
 		{
+			RestrictBusLanes = true;
 		}
 	}
 }

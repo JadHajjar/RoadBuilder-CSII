@@ -16,6 +16,8 @@
   "Options.OPTION_DESCRIPTION[RoadBuilder.RoadBuilder.Mod.Setting.HideArrowsOnThumbnails]": "Disables arrows on the generated roads' thumbnails.",
   "Options.OPTION[RoadBuilder.RoadBuilder.Mod.Setting.NoImitateLaneOptionsOnPlace]": "Make new lanes always have the default options",
   "Options.OPTION_DESCRIPTION[RoadBuilder.RoadBuilder.Mod.Setting.NoImitateLaneOptionsOnPlace]": "Dragging new lanes will always have the default lane options instead of copying the nearest lane's settings.",
+  "Options.OPTION[RoadBuilder.RoadBuilder.Mod.Setting.RestrictBusLanes]": "Restrict bus lanes to public transport",
+  "Options.OPTION_DESCRIPTION[RoadBuilder.RoadBuilder.Mod.Setting.RestrictBusLanes]": "Prevents personal cars, work vehicles, garbage trucks and delivery trucks from driving in Road Builder's bus lanes. Shared car & bus lanes are not affected.\n\nRequires a restart to take effect.",
   "Options.OPTION[RoadBuilder.RoadBuilder.Mod.Setting.ToolToggle]": "Enable Tool Hotkey",
   "Options.OPTION[RoadBuilder.RoadBuilder.Mod/ToolToggle/binding]": "Enable Tool Hotkey",
   "Options.OPTION_DESCRIPTION[RoadBuilder.RoadBuilder.Mod.Setting.ToolToggle]": "Determines the hot-key to activate the Road Builder tool.",

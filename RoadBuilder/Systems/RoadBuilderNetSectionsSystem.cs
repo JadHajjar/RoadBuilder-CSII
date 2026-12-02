@@ -236,10 +236,13 @@ namespace RoadBuilder.Systems
 
 		private void DoNetLaneCreation()
 		{
+			CreateRestrictedBusLanes();
 		}
 
 		private void DoNetPieceCreation()
 		{
+			CreateRestrictedBusPieces();
+
 			CreateTiledMedian0Piece();
 
 			CreateCustomMedian5Pieces();
@@ -349,6 +352,63 @@ namespace RoadBuilder.Systems
 
 				prefabSystem.AddPrefab(NetPieces[prefab.name] = prefab);
 			}
+		}
+
+		private void CreateRestrictedBusLanes()
+		{
+			var restrictedBusCarTypes = Game.Vehicles.CarTypes.PersonalCar | Game.Vehicles.CarTypes.WorkCar | Game.Vehicles.CarTypes.GarbageTruck | Game.Vehicles.CarTypes.DeliveryTruck;
+			var busLane3 = (NetLanes["Public Transport Lane 3"].Clone("RB Public Transport Lane 3") as NetLanePrefab)!;
+			var busTramLane3 = (NetLanes["Public Transport Lane 3 - Tram"].Clone("RB Public Transport Lane 3 - Tram") as NetLanePrefab)!;
+
+			if (Mod.Settings?.RestrictBusLanes ?? true)
+			{
+				busLane3.GetComponent<CarLane>().m_RestrictedCarTypes = restrictedBusCarTypes;
+				busTramLane3.GetComponent<CarLane>().m_RestrictedCarTypes = restrictedBusCarTypes;
+			}
+
+			busTramLane3.GetComponent<CarLane>().m_NotTrackLane = busLane3;
+
+			prefabSystem.AddPrefab(NetLanes[busLane3.name] = busLane3);
+			prefabSystem.AddPrefab(NetLanes[busTramLane3.name] = busTramLane3);
+
+			InitializeAddedPrefab(busLane3);
+			InitializeAddedPrefab(busTramLane3);
+		}
+
+		private void InitializeAddedPrefab(PrefabBase prefab)
+		{
+			var entity = prefabSystem.GetEntity(prefab);
+			var components = new List<ComponentBase>();
+
+			prefab.GetComponents(components);
+
+			foreach (var component in components)
+			{
+				component.Initialize(EntityManager, entity);
+			}
+
+			foreach (var component in components)
+			{
+				component.LateInitialize(EntityManager, entity);
+			}
+		}
+
+		private void CreateRestrictedBusPieces()
+		{
+			var busPiece3 = (NetPieces["Public Transport Lane Piece 3"].Clone("RB Public Transport Lane Piece 3") as NetPiecePrefab)!;
+			var busTramPiece3 = (NetPieces["Public Transport Lane Piece 3 - Tram"].Clone("RB Public Transport Lane Piece 3 - Tram") as NetPiecePrefab)!;
+			var busPiece4 = (NetPieces["Public Transport Lane Piece 4"].Clone("RB Public Transport Lane Piece 4") as NetPiecePrefab)!;
+			var busTramPiece4 = (NetPieces["Public Transport Lane Piece 4- Tram"].Clone("RB Public Transport Lane Piece 4- Tram") as NetPiecePrefab)!;
+
+			busPiece3.GetComponent<NetPieceLanes>().m_Lanes[0].m_Lane = NetLanes["RB Public Transport Lane 3"];
+			busTramPiece3.GetComponent<NetPieceLanes>().m_Lanes[0].m_Lane = NetLanes["RB Public Transport Lane 3 - Tram"];
+			busPiece4.GetComponent<NetPieceLanes>().m_Lanes[0].m_Lane = NetLanes["RB Public Transport Lane 3"];
+			busTramPiece4.GetComponent<NetPieceLanes>().m_Lanes[0].m_Lane = NetLanes["RB Public Transport Lane 3 - Tram"];
+
+			prefabSystem.AddPrefab(NetPieces[busPiece3.name] = busPiece3);
+			prefabSystem.AddPrefab(NetPieces[busTramPiece3.name] = busTramPiece3);
+			prefabSystem.AddPrefab(NetPieces[busPiece4.name] = busPiece4);
+			prefabSystem.AddPrefab(NetPieces[busTramPiece4.name] = busTramPiece4);
 		}
 
 		private void CreateTiledMedian0Piece()
@@ -674,6 +734,19 @@ namespace RoadBuilder.Systems
 		{
 			var newSection3 = (NetSections["Public Transport Lane Section 3 - Tram Option"].Clone("RB Public Transport Lane Section 3") as NetSectionPrefab)!;
 			var newSection4 = (NetSections["Public Transport Lane Section 4 - Tram Option"].Clone("RB Public Transport Lane Section 4") as NetSectionPrefab)!;
+			var newTramSection3 = (NetSections["Public Transport Lane Section 3 - Tram Option"].Clone("RB Public Transport Lane Section 3 - Tram Option") as NetSectionPrefab)!;
+			var newTramSection4 = (NetSections["Public Transport Lane Section 4 - Tram Option"].Clone("RB Public Transport Lane Section 4 - Tram Option") as NetSectionPrefab)!;
+
+			foreach (var item in new[] { newSection3, newSection4, newTramSection3, newTramSection4 })
+			{
+				foreach (var piece in item.m_Pieces)
+				{
+					if (NetPieces.TryGetValue("RB " + piece.m_Piece.name, out var clonedPiece))
+					{
+						piece.m_Piece = clonedPiece;
+					}
+				}
+			}
 
 			foreach (var item in new[] { newSection3, newSection4 })
 			{
@@ -699,6 +772,8 @@ namespace RoadBuilder.Systems
 
 			prefabSystem.AddPrefab(NetSections[newSection3.name] = newSection3);
 			prefabSystem.AddPrefab(NetSections[newSection4.name] = newSection4);
+			prefabSystem.AddPrefab(NetSections[newTramSection3.name] = newTramSection3);
+			prefabSystem.AddPrefab(NetSections[newTramSection4.name] = newTramSection4);
 		}
 
 		private void CreateCarOnlyTiledSection()
@@ -1227,7 +1302,7 @@ namespace RoadBuilder.Systems
 
 			SetUp("Tiled Pedestrian Section 3", "coui://roadbuildericons/RB_PedestrianOnly.svg").WithRequireAll(RoadCategory.Tiled).AddLaneThumbnail("coui://roadbuildericons/Thumb_TiledSmall.svg");
 			SetUp("RB Tiled Median 2", "coui://roadbuildericons/RB_TiledMedian_Centered.svg").WithRequireAll(RoadCategory.Tiled).WithThumbnail("coui://roadbuildericons/RB_TiledMedian.svg").AddLaneThumbnail("coui://roadbuildericons/Thumb_PedestrianLaneSmall.svg");
-			
+
 			SetUp("Pavement Path Section 3", "coui://roadbuildericons/RB_PedestrianCentered.svg").WithThumbnail("coui://roadbuildericons/RB_PedestrianLane.svg").WithRequireAll(RoadCategory.Pathway).AddLaneThumbnail("coui://roadbuildericons/Thumb_PedestrianLaneWide.svg");
 			var pathEdgeInfo = NetSections["Pavement Path Section 3"].AddOrGetComponent<RoadBuilderEdgeLaneInfo>();
 			pathEdgeInfo.SidePrefab = NetSections["Pavement Path Side Section 0"];
