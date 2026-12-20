@@ -68,17 +68,17 @@ namespace RoadBuilder.Systems
 				prefabIds.Add(prefabRefs[i].m_Prefab);
 			}
 
-			var list = new List<INetworkBuilderPrefab>();
+			var usedPrefabs = new HashSet<INetworkBuilderPrefab>();
 
 			foreach (var prefabRef in prefabIds)
 			{
 				if (prefabSystem.TryGetSpecificPrefab<PrefabBase>(prefabRef, out var prefab) && prefab is INetworkBuilderPrefab builderPrefab)
 				{
-					list.Add(builderPrefab);
+					usedPrefabs.Add(builderPrefab);
 				}
 			}
 
-			UsedNetworkPrefabs = list;
+			UsedNetworkPrefabs = usedPrefabs;
 		}
 	}
 }

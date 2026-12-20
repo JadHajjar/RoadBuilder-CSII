@@ -167,7 +167,11 @@ namespace RoadBuilder.Systems
 			{
 				lastUpdateRequest = DateTime.Now;
 
-				_updatedRoadPrefabsQueue.Enqueue((networkBuilderPrefab, true));
+				// The queue reads the config when it runs, so one pending rebuild covers every edit made until then
+				if (!_updatedRoadPrefabsQueue.Contains((networkBuilderPrefab, true)))
+				{
+					_updatedRoadPrefabsQueue.Enqueue((networkBuilderPrefab, true));
+				}
 			}
 		}
 
