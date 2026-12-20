@@ -239,24 +239,38 @@ namespace RoadBuilder.Systems
 			CreateRestrictedBusLanes();
 		}
 
+		// Each step is independent, a missing game prefab should only cost the lanes that need it
+		private static void RunSteps(params Action[] steps)
+		{
+			foreach (var step in steps)
+			{
+				try
+				{
+					step();
+				}
+				catch (Exception ex)
+				{
+					Mod.Log.Error(ex, "Failed to create some of the custom lanes");
+				}
+			}
+		}
+
 		private void DoNetPieceCreation()
 		{
-			CreateRestrictedBusPieces();
+			RunSteps(
+				CreateRestrictedBusPieces,
+				CreateTiledMedian0Piece,
+				CreateCustomMedian5Pieces,
+				CreateAllEmptyPieces,
+				CreateTiledTramPiece,
+				CreateParkingPieces,
+				CreateSidewalkPieces,
+				CreatePolePieces,
+				CreateElevatedBarrierPiece);
+		}
 
-			CreateTiledMedian0Piece();
-
-			CreateCustomMedian5Pieces();
-
-			CreateAllEmptyPieces();
-
-			CreateTiledTramPiece();
-
-			CreateParkingPieces();
-
-			CreateSidewalkPieces();
-
-			CreatePolePieces();
-
+		private void CreateElevatedBarrierPiece()
+		{
 			var elevatedBarrier = (NetPieces["Sound Barrier 1"].Clone("Elevated Sound Barrier 1") as NetPiecePrefab)!;
 
 			elevatedBarrier?.Remove<MovePieceVertices>();
@@ -266,29 +280,21 @@ namespace RoadBuilder.Systems
 
 		private void DoNetSectionCreation()
 		{
-			CreateTiledMedian0Section();
-
-			CreateBusOnlySection();
-
-			CreateCarOnlyTiledSection();
-
-			FixMedianSections();
-
-			FixSubwayMedianSections();
-
-			AddParkingNetSections();
-
-			CreateEmptyNetSection("RB Empty Section {0}", "RB Empty Piece", 0.5f, 1f, 1.5f, 2f, 2.5f, 3f, 3.5f, 4f);
-			CreateEmptyNetSection("RB Gravel Empty Section {0}", "RB Gravel Empty Piece", 0.5f, 1f, 1.5f, 2f, 2.5f, 3f);
-			CreateEmptyNetSection("RB Tiled Empty Section {0}", "RB Tiled Empty Piece", 0.5f, 1f, 1.5f, 2f, 2.5f, 3f);
-			CreateEmptyNetSection("RB Train Empty Section {0}", "RB Train Empty Piece", 0.5f, 1f, 1.5f, 2f, 2.5f, 3f, 3.5f, 4f);
-
-			CreateEmptyNetSection("RB Train Pole Section {0}", "RB Train Pole Piece", 1f, 2f);
-			CreateEmptyNetSection("RB Tram Pole Section {0}", "RB Tram Pole Piece", 1f, 2f);
-
-			GenerateSidewalkSections();
-
-			GenerateSoundBarrier();
+			RunSteps(
+				CreateTiledMedian0Section,
+				CreateBusOnlySection,
+				CreateCarOnlyTiledSection,
+				FixMedianSections,
+				FixSubwayMedianSections,
+				AddParkingNetSections,
+				() => CreateEmptyNetSection("RB Empty Section {0}", "RB Empty Piece", 0.5f, 1f, 1.5f, 2f, 2.5f, 3f, 3.5f, 4f),
+				() => CreateEmptyNetSection("RB Gravel Empty Section {0}", "RB Gravel Empty Piece", 0.5f, 1f, 1.5f, 2f, 2.5f, 3f),
+				() => CreateEmptyNetSection("RB Tiled Empty Section {0}", "RB Tiled Empty Piece", 0.5f, 1f, 1.5f, 2f, 2.5f, 3f),
+				() => CreateEmptyNetSection("RB Train Empty Section {0}", "RB Train Empty Piece", 0.5f, 1f, 1.5f, 2f, 2.5f, 3f, 3.5f, 4f),
+				() => CreateEmptyNetSection("RB Train Pole Section {0}", "RB Train Pole Piece", 1f, 2f),
+				() => CreateEmptyNetSection("RB Tram Pole Section {0}", "RB Tram Pole Piece", 1f, 2f),
+				GenerateSidewalkSections,
+				GenerateSoundBarrier);
 		}
 
 		private void DoNetGroupsCreation()
