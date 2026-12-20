@@ -418,6 +418,14 @@ namespace RoadBuilder.Systems
 					continue;
 				}
 
+				// Without a config there is nothing to show or edit, and the UI would get a road with a null ID
+				if (prefab.Config is null)
+				{
+					Mod.Log.Warn($"Skipping road without a configuration: {prefab.Prefab.name}");
+
+					continue;
+				}
+
 				Mod.Log.Debug($"Configuration Found: {prefab.Prefab.name} - {prefab.Config?.ID}");
 
 				try
